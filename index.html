@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>09 · 01 · 2027 — Happy 16th, Anushka</title>
+
+  <style>
+    :root {
+      --bg-midnight: #071024;
+      --bg-deep: #0c1936;
+      --gold: #f6c445;
+      --amber: #ffd55a;
+      --gold-soft: #ffe694;
+      --cream: #faf6ee;
+      --glass: rgba(12, 25, 54, 0.78);
+      --glass-border: rgba(246, 196, 69, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      width: 100%;
+      background: radial-gradient(circle at 50% 18%, #162d5e 0%, var(--bg-deep) 54%, var(--bg-midnight) 100%);
+      color: var(--cream);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-serif-display {
+      font-family: Georgia, "Times New Roman", Times, serif;
+    }
+
+    .font-mono-tech {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Starry Sky & Petal Shower Canvases */
+    #skyCanvas, #petalCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #skyCanvas { z-index: 0; }
+    #petalCanvas { z-index: 50; }
+
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.035;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.65) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    .glass-surface {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top HUD */
+    .hud-pill {
+      position: fixed;
+      top: 16px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      cursor: pointer;
+    }
+    .hud-left { left: 16px; cursor: default; }
+    .hud-right { right: 16px; border: 1px solid var(--glass-border); }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.55);
+      transition: all 0.3s ease;
+    }
+    .nav-dot.active {
+      width: 10px;
+      height: 10px;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    /* Chapter Transitions */
+    .chapter {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 76px 16px 56px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1), transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .chapter.active { display: flex; opacity: 1; transform: translateY(0); }
+    .chapter.fading-out { opacity: 0; transform: translateY(-16px); }
+
+    .card-box {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 32px;
+      padding: 34px 26px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top-hairline {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 213, 90, 0.8), transparent);
+    }
+
+    /* Typewriter Cursor */
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .type-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background: var(--gold);
+      vertical-align: -0.18em;
+      margin-left: 3px;
+      animation: blinkCursor 0.9s infinite;
+    }
+
+    @keyframes shakeInput {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-7px); }
+      44% { transform: translateX(7px); }
+      66% { transform: translateX(-5px); }
+      88% { transform: translateX(5px); }
+    }
+    .shake { animation: shakeInput 0.42s ease; }
+
+    .wax-seal {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, var(--gold-soft) 0%, var(--gold) 56%, #78350f 100%);
+      box-shadow: 0 0 32px rgba(246, 196, 69, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.48);
+      border: 1.5px solid rgba(254, 243, 199, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #451a03;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--amber) 100%);
+      color: #1c1204;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(246, 196, 69, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(255, 213, 90, 0.48);
+      filter: brightness(1.05);
+    }
+    .btn-gold:active:not(:disabled) { transform: scale(0.97); }
+    .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-ghost {
+      padding: 12px 20px;
+      border-radius: 9999px;
+      border: 1px solid rgba(246, 196, 69, 0.28);
+      background: transparent;
+      color: var(--gold-soft);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .btn-ghost:hover { background: rgba(246, 196, 69, 0.14); }
+    .btn-ghost:active { transform: scale(0.96); }
+
+    .input-lock {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 9999px;
+      background: rgba(7, 16, 36, 0.88);
+      border: 1px solid rgba(246, 196, 69, 0.38);
+      color: #fef3c7;
+      text-align: center;
+      font-size: 14px;
+      letter-spacing: 0.16em;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .input-lock:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(246, 196, 69, 0.2);
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .sunflower-watermark {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.065;
+    }
+    .sunflower-watermark svg {
+      width: min(85vw, 540px);
+      height: min(85vw, 540px);
+      animation: slowSpin 95s linear infinite;
+    }
+
+    /* Chapter 1: 3D Polaroid Deck */
+    .polaroid-stage {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 416px;
+      margin: 0 auto 26px;
+      perspective: 1400px;
+    }
+    .polaroid-slot {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
+      transform-origin: center bottom;
+    }
+    .polaroid-slot[data-pos="0"] { z-index: 4; opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    .polaroid-slot[data-pos="1"] { z-index: 3; opacity: 0.86; transform: translateY(12px) translateX(10px) rotate(3deg) scale(0.95); pointer-events: none; }
+    .polaroid-slot[data-pos="2"] { z-index: 2; opacity: 0.68; transform: translateY(22px) translateX(-9px) rotate(-3.5deg) scale(0.9); pointer-events: none; }
+    .polaroid-slot[data-pos="3"] { z-index: 1; opacity: 0.48; transform: translateY(32px) translateX(6px) rotate(2deg) scale(0.85); pointer-events: none; }
+    .polaroid-slot.exit-left { opacity: 0; transform: translateX(-125%) rotate(-18deg) scale(0.9); pointer-events: none; }
+
+    .polaroid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .polaroid-slot.is-flipped .polaroid-inner { transform: rotateY(180deg); }
+
+    .polaroid-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--cream);
+      color: #1c1917;
+      border-radius: 18px;
+      padding: 14px 14px 24px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.58);
+      display: flex;
+      flex-direction: column;
+    }
+    .polaroid-art {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid rgba(246, 196, 69, 0.35);
+    }
+    .polaroid-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(7, 16, 36, 0.72);
+      color: var(--gold-soft);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+    .polaroid-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(155deg, #fffdf8 0%, #f5efe0 100%);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 28px 24px;
+      border: 1.5px solid rgba(246, 196, 69, 0.42);
+    }
+
+    /* Chapter 2: Physical Chit Removal Jar */
+    .jar-arena {
+      width: 100%;
+      max-width: 760px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 768px) {
+      .jar-arena { grid-template-columns: 280px 1fr; }
+    }
+
+    .jar-card {
+      border-radius: 28px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .jar-wrap {
+      position: relative;
+      width: 214px;
+      height: 254px;
+      margin: 0 auto 12px;
+      cursor: pointer;
+    }
+    @keyframes jarShake {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      20% { transform: rotate(-5deg) translateY(-4px); }
+      40% { transform: rotate(5deg) translateY(-6px); }
+      60% { transform: rotate(-3.5deg) translateY(-3px); }
+      80% { transform: rotate(2.5deg) translateY(-1px); }
+    }
+    .jar-shake { animation: jarShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+    .jar-chits-layer {
+      position: absolute;
+      left: 38px;
+      right: 38px;
+      bottom: 24px;
+      height: 136px;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 10px 10px 38px 38px;
+    }
+    .mini-chit {
+      position: absolute;
+      width: 34px;
+      height: 13px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #fffbeb 0%, var(--amber) 75%, var(--gold) 100%);
+      border: 1px solid rgba(120, 53, 15, 0.45);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    @keyframes chitFlyOut {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.75) rotate(-8deg); }
+      55% { opacity: 1; transform: translate(-50%, -115px) scale(1.12) rotate(6deg); }
+      100% { opacity: 0; transform: translate(-50%, -165px) scale(0.95) rotate(0deg); }
+    }
+    .flying-chit {
+      position: fixed;
+      left: 50%;
+      top: 48%;
+      z-index: 65;
+      pointer-events: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fffdf7 0%, var(--amber) 100%);
+      color: #451a03;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      animation: chitFlyOut 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes slipPop {
+      0% { opacity: 0; transform: translateY(18px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .wish-slip { animation: slipPop 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .opened-tray {
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .opened-tray::-webkit-scrollbar { width: 5px; }
+    .opened-tray::-webkit-scrollbar-thumb {
+      background: rgba(246, 196, 69, 0.38);
+      border-radius: 999px;
+    }
+    .opened-chit-item {
+      border-radius: 14px;
+      background: rgba(255, 251, 235, 0.96);
+      color: #1c1917;
+      padding: 10px 14px;
+      border: 1px solid rgba(246, 196, 69, 0.48);
+      text-align: left;
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 320px;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(12, 25, 54, 0.92);
+      overflow: hidden;
+      margin: 0 auto 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--gold), var(--amber));
+      transition: width 0.45s ease;
+    }
+
+    /* Chapter 3: Constellation */
+    .constellation-box {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 300px;
+      border-radius: 28px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .c-star {
+      cursor: pointer;
+      transition: transform 0.25s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .c-star:hover { transform: scale(1.22); }
+    .c-line {
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      transition: stroke-dashoffset 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .c-line.drawn { stroke-dashoffset: 0; }
+    .bloom-flower {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0) rotate(-35deg);
+      opacity: 0;
+      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease;
+    }
+    .bloom-flower.bloomed { transform: scale(1) rotate(0deg); opacity: 1; }
+
+    .constellation-tribute {
+      width: 100%;
+      max-width: 660px;
+      border-radius: 26px;
+      padding: 24px 22px;
+      margin-bottom: 20px;
+      text-align: center;
+      display: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .constellation-tribute.revealed {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Chapter 4: Sky Lantern */
+    .lantern-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      margin: 24px 0;
+      transition: transform 3.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 3.6s ease;
+    }
+    .lantern-container.released {
+      transform: translateY(-70vh) scale(0.42);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes lanternSway {
+      0%, 100% { transform: translateY(0) rotate(-1.6deg); }
+      50% { transform: translateY(-10px) rotate(1.6deg); }
+    }
+    .lantern-sway { animation: lanternSway 4.2s ease-in-out infinite; display: flex; flex-direction: column; align-items: center; }
+    .lantern-body {
+      width: 120px;
+      height: 150px;
+      border-radius: 58px 58px 26px 26px;
+      background: radial-gradient(circle at 50% 68%, #fffbeb 0%, var(--amber) 30%, var(--gold) 66%, #b45309 100%);
+      box-shadow: 0 0 46px rgba(246, 196, 69, 0.68), 0 0 95px rgba(255, 213, 90, 0.35);
+      border: 1px solid rgba(254, 243, 199, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .lantern-body::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      width: 66px;
+      height: 10px;
+      border-radius: 999px;
+      background: #451a03;
+      border: 1px solid rgba(246, 196, 69, 0.55);
+    }
+    @keyframes flickerCore {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+    .lantern-flame {
+      width: 14px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #fef08a 55%, rgba(246, 196, 69, 0) 100%);
+      animation: flickerCore 1.45s ease-in-out infinite;
+    }
+
+    .closing-reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      margin-top: -64px;
+      transition: opacity 1.3s ease, transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .closing-reveal.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    /* Memory Card Modal */
+    .memory-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle at 50% 35%, var(--bg-deep) 0%, var(--bg-midnight) 78%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    .memory-overlay.active { display: flex; opacity: 1; }
+    .keepsake-polaroid {
+      width: 100%;
+      max-width: 340px;
+      background: var(--cream);
+      color: #1c1917;
+      border-radius: 20px;
+      padding: 16px 16px 32px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72), 0 0 60px rgba(246, 196, 69, 0.24);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .stack-actions {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Optional local audio fallback -->
+  <audio id="localTune" src="./anushka-tune.mp3" loop preload="none"></audio>
+
+  <canvas id="skyCanvas"></canvas>
+  <div class="film-grain"></div>
+  <canvas id="petalCanvas"></canvas>
+
+  <!-- Chapter Progress HUD -->
+  <div id="chapterNav" class="hud-pill hud-left glass-surface hidden">
+    <span class="nav-dot" data-ch="1"></span>
+    <span class="nav-dot" data-ch="2"></span>
+    <span class="nav-dot" data-ch="3"></span>
+    <span class="nav-dot" data-ch="4"></span>
+    <span id="chapterTag" class="font-mono-tech" style="margin-left:4px;">CH 01</span>
+  </div>
+
+  <!-- Sound Toggle -->
+  <button id="audioToggle" type="button" aria-label="Toggle Music" class="hud-pill hud-right glass-surface hidden">
+    <span id="audioDot" style="width:8px;height:8px;border-radius:9999px;background:#f6c445;box-shadow:0 0 8px #ffd55a;"></span>
+    <span id="audioText" class="font-mono-tech">SOUND ON</span>
+  </button>
+
+  <!-- ENTRY GATE -->
+  <section id="entryGate" class="chapter active">
+    <div class="card-box glass-surface">
+      <div class="top-hairline"></div>
+      <p class="font-mono-tech" style="font-size:11px;letter-spacing:0.32em;color:#ffe694;text-transform:uppercase;margin:0 0 20px;">
+        Private Entry · 09 · 01
+      </p>
+      <div style="min-height:64px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
+        <p class="font-mono-tech" style="font-size:15px;line-height:1.6;margin:0;">
+          <span id="typewriterText"></span><span class="type-cursor"></span>
+        </p>
+      </div>
+      <form id="unlockForm">
+        <input id="secretInput" class="input-lock font-mono-tech" type="text" autocomplete="off" autocapitalize="none" placeholder="type secret word..." />
+        <p id="lockFeedback" class="font-mono-tech" style="font-size:11px;letter-spacing:0.12em;color:#ffe694;min-height:18px;margin:0 0 14px;"></p>
+        <button type="submit" class="btn-gold">Open Your Birthday Surprise ✨</button>
+      </form>
+      <div style="margin-top:20px;display:flex;align-items:center;justify-content:center;gap:14px;">
+        <button id="hintBtn" type="button" class="btn-ghost font-mono-tech" style="padding:6px 10px;border:none;">Hint</button>
+        <span style="color:#64748b;">·</span>
+        <button id="directUnlockBtn" type="button" class="btn-ghost font-mono-tech" style="padding:6px 10px;border:none;text-decoration:underline;text-underline-offset:4px;">Unlock Directly</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 0: SECRET ENVELOPE -->
+  <section id="chapter0" class="chapter">
+    <div class="sunflower-watermark">
+      <svg viewBox="0 0 200 200" fill="none">
+        <g transform="translate(100,100)" fill="#f6c445">
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(0)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(22.5)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(45)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(67.5)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(90)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(112.5)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(135)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(157.5)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(180)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(202.5)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(225)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(247.5)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(270)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(292.5)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(315)" />
+          <ellipse cx="0" cy="-62" rx="11" ry="28" transform="rotate(337.5)" />
+          <circle cx="0" cy="0" r="30" fill="#071024" stroke="#f6c445" stroke-width="2" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="card-box glass-surface">
+      <div class="top-hairline"></div>
+      <div class="wax-seal font-mono-tech">09·01</div>
+      <p class="font-mono-tech" style="font-size:11px;letter-spacing:0.34em;color:#ffe694;text-transform:uppercase;margin:0 0 12px;">
+        09 · 01 · 2027
+      </p>
+      <h1 class="font-serif-display" style="font-size:clamp(32px,6.8vw,44px);font-weight:400;margin:0 0 12px;line-height:1.12;">
+        Happy 16th, Anushka 🌻
+      </h1>
+      <p class="font-serif-display" style="font-style:italic;font-size:18px;color:#fef3c7;margin:0 0 32px;line-height:1.6;">
+        Raat andheri thi, par tumhari muskurahat ne sab roshan kar diya.
+      </p>
+      <button id="openTapeBtn" type="button" class="btn-gold">Open Your Birthday Surprise ✨</button>
+      <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.22em;color:#94a3b8;text-transform:uppercase;margin:20px 0 0;">
+        Turn up your volume gently
+      </p>
+    </div>
+  </section>
+
+  <!-- CHAPTER 1: 4 GOLDEN POLAROID FRAMES -->
+  <section id="chapter1" class="chapter">
+    <div style="max-width:440px;width:100%;text-align:center;margin-bottom:24px;">
+      <p class="font-mono-tech" style="font-size:11px;letter-spacing:0.28em;color:#ffe694;text-transform:uppercase;margin:0 0 6px;">
+        Chapter I · Memory Deck
+      </p>
+      <h2 class="font-serif-display" style="font-size:clamp(34px,7vw,48px);font-weight:400;margin:0;">
+        The Golden Frames
+      </h2>
+      <p style="font-size:13px;color:#cbd5e1;margin:8px 0 0;">
+        Tap the card to flip it · <span id="frameCounter" class="font-mono-tech" style="color:#ffe694;">1 / 4</span>
+      </p>
+    </div>
+
+    <div class="polaroid-stage" id="polaroidStage">
+      <div class="polaroid-slot" data-pos="0" data-index="0">
+        <div class="polaroid-inner">
+          <div class="polaroid-face">
+            <div class="polaroid-art">
+              <svg viewBox="0 0 260 190" style="width:100%;height:100%;">
+                <defs>
+                  <radialGradient id="sunGlow1" cx="50%" cy="62%" r="48%">
+                    <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95"/>
+                    <stop offset="35%" stop-color="#f6c445" stop-opacity="0.65"/>
+                    <stop offset="70%" stop-color="#ffd55a" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#071024" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="260" height="190" fill="#0c1936"/>
+                <circle cx="130" cy="118" r="88" fill="url(#sunGlow1)"/>
+                <circle cx="130" cy="118" r="28" fill="#f6c445" opacity="0.92"/>
+                <path d="M0 128 Q65 118 130 128 T260 128 L260 190 L0 190 Z" fill="#18120c"/>
+                <line x1="78" y1="142" x2="182" y2="142" stroke="#f6c445" stroke-width="1.5" opacity="0.65"/>
+                <circle cx="52" cy="40" r="1.5" fill="#fef3c7"/>
+                <circle cx="204" cy="48" r="1.8" fill="#ffd55a"/>
+              </svg>
+              <span class="polaroid-badge font-mono-tech">Frame 01</span>
+            </div>
+            <h3 class="font-serif-display" style="font-size:24px;margin:0;">Golden Hour Horizon</h3>
+            <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.2em;color:#b45309;text-transform:uppercase;margin-top:auto;">Tap to flip ↻</p>
+          </div>
+          <div class="polaroid-face polaroid-back">
+            <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.26em;color:#b45309;text-transform:uppercase;margin:0 0 14px;">Note 01 · Dua</p>
+            <p class="font-serif-display" style="font-style:italic;font-size:20px;line-height:1.6;margin:0 0 20px;">
+              “Janmdin mubarak ho, Anushka — yeh saal tumhe woh sab de jo tum chahti ho.”
+            </p>
+            <span class="font-mono-tech" style="font-size:10px;letter-spacing:0.2em;color:#78716c;text-transform:uppercase;">Tap again for next frame →</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="polaroid-slot" data-pos="1" data-index="1">
+        <div class="polaroid-inner">
+          <div class="polaroid-face">
+            <div class="polaroid-art">
+              <svg viewBox="0 0 260 190" style="width:100%;height:100%;">
+                <rect width="260" height="190" fill="#0c1936"/>
+                <circle cx="130" cy="92" r="56" fill="rgba(246, 196, 69, 0.08)"/>
+                <path d="M142 52 A38 38 0 1 0 162 118 A30 30 0 1 1 142 52 Z" fill="#f6c445"/>
+                <path d="M74 62 L76 69 L83 71 L76 73 L74 80 L72 73 L65 71 L72 69 Z" fill="#ffd55a"/>
+                <path d="M188 54 L189.5 59 L194.5 60.5 L189.5 62 L188 67 L186.5 62 L181.5 60.5 L186.5 59 Z" fill="#faf6ee"/>
+                <circle cx="62" cy="128" r="2" fill="#f6c445" opacity="0.8"/>
+              </svg>
+              <span class="polaroid-badge font-mono-tech">Frame 02</span>
+            </div>
+            <h3 class="font-serif-display" style="font-size:24px;margin:0;">Crescent Moon & Stars</h3>
+            <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.2em;color:#b45309;text-transform:uppercase;margin-top:auto;">Tap to flip ↻</p>
+          </div>
+          <div class="polaroid-face polaroid-back">
+            <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.26em;color:#b45309;text-transform:uppercase;margin:0 0 14px;">Note 02 · Jeet</p>
+            <p class="font-serif-display" style="font-style:italic;font-size:20px;line-height:1.6;margin:0 0 20px;">
+              “Tumhari har chhoti si khushi is raat ki sabse badi jeet hai.”
+            </p>
+            <span class="font-mono-tech" style="font-size:10px;letter-spacing:0.2em;color:#78716c;text-transform:uppercase;">Tap again for next frame →</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="polaroid-slot" data-pos="2" data-index="2">
+        <div class="polaroid-inner">
+          <div class="polaroid-face">
+            <div class="polaroid-art">
+              <svg viewBox="0 0 260 190" style="width:100%;height:100%;">
+                <rect width="260" height="190" fill="#071024"/>
+                <circle cx="130" cy="95" r="68" fill="rgba(246, 196, 69, 0.12)"/>
+                <g transform="translate(130, 95)">
+                  <g fill="#f6c445">
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(0)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(30)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(60)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(90)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(120)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(150)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(180)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(210)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(240)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(270)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(300)" />
+                    <ellipse cx="0" cy="-34" rx="7" ry="18" transform="rotate(330)" />
+                  </g>
+                  <circle cx="0" cy="0" r="18" fill="#451a03" stroke="#ffd55a" stroke-width="2"/>
+                </g>
+              </svg>
+              <span class="polaroid-badge font-mono-tech">Frame 03</span>
+            </div>
+            <h3 class="font-serif-display" style="font-size:24px;margin:0;">Blooming Sunflower</h3>
+            <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.2em;color:#b45309;text-transform:uppercase;margin-top:auto;">Tap to flip ↻</p>
+          </div>
+          <div class="polaroid-face polaroid-back">
+            <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.26em;color:#b45309;text-transform:uppercase;margin:0 0 14px;">Note 03 · Chamak</p>
+            <p class="font-serif-display" style="font-style:italic;font-size:20px;line-height:1.6;margin:0 0 20px;">
+              “Naye sapne, naye raaste, aur wahi purani pyaari chamak.”
+            </p>
+            <span class="font-mono-tech" style="font-size:10px;letter-spacing:0.2em;color:#78716c;text-transform:uppercase;">Tap again for next frame →</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="polaroid-slot" data-pos="3" data-index="3">
+        <div class="polaroid-inner">
+          <div class="polaroid-face">
+            <div class="polaroid-art">
+              <svg viewBox="0 0 260 190" style="width:100%;height:100%;">
+                <rect width="260" height="190" fill="#0c1936"/>
+                <circle cx="130" cy="95" r="74" fill="rgba(246, 196, 69, 0.14)"/>
+                <g transform="translate(130, 95)">
+                  <path d="M0 -46 L8 -10 L44 0 L8 10 L0 46 L-8 10 L-44 0 L-8 -10 Z" fill="#f6c445" opacity="0.92"/>
+                  <circle cx="0" cy="0" r="14" fill="#ffd55a" stroke="#fffbeb" stroke-width="2"/>
+                </g>
+                <circle cx="54" cy="48" r="2" fill="#f6c445"/>
+                <circle cx="206" cy="144" r="2.2" fill="#ffe694"/>
+              </svg>
+              <span class="polaroid-badge font-mono-tech">Frame 04</span>
+            </div>
+            <h3 class="font-serif-display" style="font-size:24px;margin:0;">Midnight Gold Star</h3>
+            <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.2em;color:#b45309;text-transform:uppercase;margin-top:auto;">Tap to flip ↻</p>
+          </div>
+          <div class="polaroid-face polaroid-back">
+            <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.26em;color:#b45309;text-transform:uppercase;margin:0 0 14px;">Note 04 · Roshni</p>
+            <p class="font-serif-display" style="font-style:italic;font-size:20px;line-height:1.6;margin:0 0 20px;">
+              “Aaj ka din bas tumhari roshni ke liye bana hai.”
+            </p>
+            <span class="font-mono-tech" style="font-size:10px;letter-spacing:0.2em;color:#78716c;text-transform:uppercase;">Ready for Chapter II ✨</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack-actions">
+      <button id="flipOrNextBtn" type="button" class="btn-ghost glass-surface">Flip Frame ↻</button>
+      <button id="toChapter2Btn" type="button" class="btn-gold">Next Chapter: Wishes Jar →</button>
+    </div>
+  </section>
+
+  <!-- CHAPTER 2: 16 WISHES JAR (PHYSICAL CHIT REMOVAL) -->
+  <section id="chapter2" class="chapter">
+    <div style="max-width:560px;width:100%;text-align:center;margin-bottom:14px;">
+      <p class="font-mono-tech" style="font-size:11px;letter-spacing:0.28em;color:#ffe694;text-transform:uppercase;margin:0 0 6px;">
+        Chapter II · Keepsake Jar
+      </p>
+      <h2 class="font-serif-display" style="font-size:clamp(34px,7vw,48px);font-weight:400;margin:0;">
+        16 Wishes Jar
+      </h2>
+      <p id="jarRemainingLabel" class="font-mono-tech" style="font-size:13px;color:#f6c445;margin:8px 0 0;">
+        16 chits bachi hain
+      </p>
+    </div>
+
+    <div class="progress-track">
+      <div id="wishProgressBar" class="progress-fill"></div>
+    </div>
+
+    <div class="jar-arena">
+      <!-- Left: Glass Jar with live remaining mini chits -->
+      <div class="jar-card glass-surface">
+        <div id="jarTrigger" class="jar-wrap" role="button" tabindex="0" aria-label="Pull a chit from the wishes jar">
+          <svg viewBox="0 0 214 254" style="width:100%;height:100%;overflow:visible;">
+            <defs>
+              <linearGradient id="glassBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.24)"/>
+                <stop offset="18%" stop-color="rgba(255,255,255,0.06)"/>
+                <stop offset="82%" stop-color="rgba(255,255,255,0.05)"/>
+                <stop offset="100%" stop-color="rgba(246,196,69,0.24)"/>
+              </linearGradient>
+              <radialGradient id="jarInnerGlow" cx="50%" cy="68%" r="48%">
+                <stop offset="0%" stop-color="#f6c445" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#f6c445" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="107" cy="166" rx="90" ry="82" fill="url(#jarInnerGlow)" />
+            <rect x="66" y="14" width="82" height="18" rx="6" fill="#f6c445" stroke="#ffe694" stroke-width="1.2"/>
+            <rect x="72" y="32" width="70" height="12" rx="3" fill="rgba(246,196,69,0.24)" stroke="rgba(246,196,69,0.45)" stroke-width="1"/>
+            <path d="M70 44 C42 54, 26 76, 26 108 L26 208 C26 232, 46 244, 74 244 L140 244 C168 244, 188 232, 188 208 L188 108 C188 76, 172 54, 144 44 Z"
+                  fill="url(#glassBody)" stroke="rgba(246,196,69,0.52)" stroke-width="1.7"/>
+          </svg>
+          <div id="jarChitsLayer" class="jar-chits-layer" aria-hidden="true"></div>
+        </div>
+
+        <button id="pullWishBtn" type="button" class="btn-gold" style="padding:12px 18px;font-size:14px;margin-bottom:8px;">
+          Pull 1 Chit ✨
+        </button>
+        <button id="resetJarBtn" type="button" class="btn-ghost" style="padding:8px 12px;font-size:11px;border:none;">
+          Reset Jar (16/16)
+        </button>
+      </div>
+
+      <!-- Right: Latest pulled chit + Opened / Bahar Aayi Chits Tray -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div id="wishSlipContainer" class="glass-surface" style="border-radius:24px;padding:20px;min-height:126px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+          <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.25em;color:#ffe694;text-transform:uppercase;margin:0 0 8px;">
+            Jar Ready · 16 / 16
+          </p>
+          <p class="font-serif-display" style="font-style:italic;font-size:19px;margin:0;">
+            Jar par tap karo ya “Pull 1 Chit” dabao — ek chit bahar aayegi aur jar mein 1 kam ho jayegi.
+          </p>
+        </div>
+
+        <div class="glass-surface" style="border-radius:24px;padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span class="font-mono-tech" style="font-size:10px;letter-spacing:0.22em;color:#ffe694;text-transform:uppercase;">
+              Opened / Bahar Aayi Chits
+            </span>
+            <span id="openedCountBadge" class="font-mono-tech" style="font-size:11px;color:#f6c445;">0 bahar</span>
+          </div>
+          <div id="openedChitsTray" class="opened-tray">
+            <p style="font-size:12px;color:#94a3b8;font-style:italic;margin:0;">Abhi koi chit bahar nahi aayi.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack-actions">
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;">
+        <button id="toChapter3Btn" type="button" class="btn-ghost glass-surface">Constellation →</button>
+        <button id="skipToFinaleBtn" type="button" class="btn-ghost" style="border:none;text-decoration:underline;text-underline-offset:4px;">Skip to Finale</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 3: 3-STAR CONSTELLATION -->
+  <section id="chapter3" class="chapter">
+    <div style="max-width:440px;width:100%;text-align:center;margin-bottom:14px;">
+      <p class="font-mono-tech" style="font-size:11px;letter-spacing:0.28em;color:#ffe694;text-transform:uppercase;margin:0 0 6px;">
+        Chapter III · Sky Map
+      </p>
+      <h2 class="font-serif-display" style="font-size:clamp(34px,7vw,48px);font-weight:400;margin:0;">
+        Connect the 3 Stars ⭐
+      </h2>
+      <p id="constellationHint" style="font-size:13px;color:#cbd5e1;margin:8px 0 0;">
+        Tap all three glowing stars (<span id="starCount" class="font-mono-tech" style="color:#ffe694;">0</span> / 3)
+      </p>
+    </div>
+
+    <div class="constellation-box glass-surface">
+      <svg viewBox="0 0 340 300" style="width:100%;height:100%;">
+        <line id="line12" class="c-line" x1="170" y1="68" x2="88" y2="212" stroke="#f6c445" stroke-width="2" stroke-linecap="round"/>
+        <line id="line23" class="c-line" x1="88" y1="212" x2="252" y2="212" stroke="#f6c445" stroke-width="2" stroke-linecap="round"/>
+        <line id="line31" class="c-line" x1="252" y1="212" x2="170" y2="68" stroke="#f6c445" stroke-width="2" stroke-linecap="round"/>
+
+        <g id="bloomFlower" class="bloom-flower" transform="translate(170, 162)">
+          <circle cx="0" cy="0" r="46" fill="rgba(246, 196, 69, 0.16)"/>
+          <g fill="#f6c445">
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(0)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(30)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(60)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(90)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(120)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(150)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(180)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(210)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(240)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(270)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(300)"/>
+            <ellipse cx="0" cy="-24" rx="5.5" ry="13" transform="rotate(330)"/>
+          </g>
+          <circle cx="0" cy="0" r="12" fill="#451a03" stroke="#ffd55a" stroke-width="1.8"/>
+        </g>
+
+        <g class="c-star" data-star="1" transform="translate(170, 68)">
+          <circle r="22" fill="rgba(246, 196, 69, 0.14)"/>
+          <path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3 Z" fill="#fef08a"/>
+        </g>
+        <g class="c-star" data-star="2" transform="translate(88, 212)">
+          <circle r="22" fill="rgba(246, 196, 69, 0.14)"/>
+          <path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3 Z" fill="#fef08a"/>
+        </g>
+        <g class="c-star" data-star="3" transform="translate(252, 212)">
+          <circle r="22" fill="rgba(246, 196, 69, 0.14)"/>
+          <path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3 Z" fill="#fef08a"/>
+        </g>
+      </svg>
+    </div>
+
+    <div id="constellationTribute" class="constellation-tribute glass-surface" aria-hidden="true">
+      <p class="font-serif-display" style="font-style:italic;font-size:17px;line-height:1.78;color:#fef3c7;margin:0;">
+        In teen taaron ke beech ek baat bilkul saaf hai — Anushka, tumhari saadgi aur muskurahat kisi bhi andheri raat ko khubsurat bana sakti hai. Tumhare aane se baaton mein ek alag hi sukoon aa jaata hai. Aasmaan mein chahe kitne bhi sitare hon, par jo grace aur warmth tumhari pehchan hai, woh sabse alag hai. Tumhari har chhoti si baat mein ek meetha sa jaadu chhupa hai. Kuch log sirf din ka hissa hote hain, aur kuch log poore aasmaan ki tarah lagte hain — bilkul tumhari tarah, Anushka. Tumhari hansi aur tumhara dil dono hi bahut khaas hain. Tumhari sabse badi khoobsurti tumhara saaf dil aur tameez hai. Bina shor kiye, bina dikhawe ke, tum har jagah apni ek alag aur pyaari jagah bana leti ho. Solah saal ki is safar mein tumne jo maturity, sweetness aur apna-pan dikhaya hai, woh waqai qabil-e-tareef hai. Tumhari har khushi is raat ki sabse badi roshni hai. Jahan bhi tum hoti ho, wahan ek alag hi positivity aur shaanti mehsoos hoti hai. Tumhari muskurahat kisi bhi thake hue din ko halka kar deti hai. Jaise surajmukhi hamesha roshni ki taraf mudta hai, waise hi har acchi dua tumhare naam likhi jaati hai. Tumhari aankhon ki chamak aur tumhari zindagi ka sukoon dono hamesha barkarar rahein. Ek taara sapno ke liye, ek taara tumhari hansi ke liye, aur ek taara tumhari sehat ke liye — kyunki Anushka, tum har behtareen cheez ki haqdar ho. Tumhari saadgi hi tumhara sabse bada glow hai, Anushka. Aasmaan ke sitare bhi shayad tumhari muskurahat ke aage thoda dheema pad jaayein. Dil se kahein toh — tum jaisi pyaari aur grounded shaksiyat kam hi milti hai.
+      </p>
+    </div>
+
+    <div class="stack-actions">
+      <button id="toChapter4Btn" type="button" class="btn-gold">Continue to the Lantern Finale →</button>
+    </div>
+  </section>
+
+  <!-- CHAPTER 4: SKY LANTERN FINALE -->
+  <section id="chapter4" class="chapter">
+    <div id="finaleHeader" style="max-width:440px;width:100%;text-align:center;transition:opacity 0.7s ease;">
+      <p class="font-mono-tech" style="font-size:11px;letter-spacing:0.28em;color:#ffe694;text-transform:uppercase;margin:0 0 6px;">
+        Chapter IV · Finale
+      </p>
+      <h2 class="font-serif-display" style="font-size:clamp(34px,7vw,48px);font-weight:400;margin:0 0 10px;">
+        The Midnight Lantern
+      </h2>
+      <p style="font-size:14px;color:#cbd5e1;max-width:300px;margin:0 auto;line-height:1.6;">
+        Close your eyes, make one wish for 16, and tap to release it into the stars.
+      </p>
+    </div>
+
+    <div id="lanternTrigger" class="lantern-container" role="button" tabindex="0" aria-label="Release the 16th birthday sky lantern">
+      <div class="lantern-sway">
+        <div class="lantern-body">
+          <span class="font-serif-display" style="font-size:38px;font-weight:600;color:rgba(69,26,3,0.9);line-height:1;margin-bottom:4px;">16</span>
+          <div class="lantern-flame"></div>
+        </div>
+        <span class="font-mono-tech" style="font-size:10px;letter-spacing:0.24em;color:#ffe694;text-transform:uppercase;margin-top:28px;">
+          Tap to Release ✨
+        </span>
+      </div>
+    </div>
+
+    <div id="closingMessage" class="closing-reveal card-box glass-surface">
+      <p class="font-mono-tech" style="font-size:11px;letter-spacing:0.3em;color:#ffe694;text-transform:uppercase;margin:0 0 10px;">
+        09 · 01 · 2027
+      </p>
+      <h3 class="font-serif-display" style="font-size:24px;font-weight:400;color:#ffe694;margin:0 0 8px;">
+        Happy 16th birthday Anushka 🌻
+      </h3>
+      <p class="font-serif-display" style="font-style:italic;font-size:18px;color:#fef3c7;margin:0 0 8px;">
+        May your wish find its way home.
+      </p>
+      <p class="font-serif-display" style="font-style:italic;font-size:16px;color:#ffe694;margin:0 0 28px;">
+        🌻 (tu hemesha khus rehe or tu hemesha hemesha khus rehe) 🌻
+      </p>
+      <div class="stack-actions" style="max-width:none;">
+        <button id="saveMemoryBtn" type="button" class="btn-gold">Save Memory Card</button>
+        <button id="replayBtn" type="button" class="btn-ghost glass-surface">Replay</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOT-READY MEMORY CARD MODAL -->
+  <div id="memoryOverlay" class="memory-overlay" aria-hidden="true">
+    <div class="keepsake-polaroid">
+      <div style="width:100%;height:230px;border-radius:12px;overflow:hidden;margin-bottom:16px;border:1px solid rgba(180,83,9,0.25);">
+        <svg viewBox="0 0 260 220" style="width:100%;height:100%;">
+          <rect width="260" height="220" fill="#071024"/>
+          <circle cx="130" cy="110" r="82" fill="rgba(246, 196, 69, 0.14)"/>
+          <g transform="translate(130, 110)">
+            <g fill="#f6c445">
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(0)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(30)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(60)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(90)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(120)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(150)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(180)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(210)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(240)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(270)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(300)" />
+              <ellipse cx="0" cy="-38" rx="7.5" ry="20" transform="rotate(330)" />
+            </g>
+            <circle cx="0" cy="0" r="22" fill="#451a03" stroke="#ffd55a" stroke-width="2.2"/>
+            <text x="0" y="4" text-anchor="middle" fill="#ffe694" font-size="8.5" font-family="monospace" font-weight="700">09.01</text>
+          </g>
+        </svg>
+      </div>
+      <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.28em;color:#b45309;text-transform:uppercase;margin:0 0 8px;">09 · 01 · 2027</p>
+      <h3 class="font-serif-display" style="font-size:32px;margin:0 0 8px;">Happy 16th, Anushka</h3>
+      <p class="font-serif-display" style="font-style:italic;font-size:16px;color:#57534e;margin:0;">
+        “Raat andheri thi, par tumhari muskurahat ne sab roshan kar diya.”
+      </p>
+    </div>
+    <button id="closeMemoryBtn" type="button" class="btn-ghost glass-surface">← Back</button>
+  </div>
+
+  <script>
+    // 1. Starry Sky, Golden Dust & Shooting Stars
+    const skyCanvas = document.getElementById('skyCanvas');
+    const sctx = skyCanvas.getContext('2d');
+    let bgStars = [], bgDust = [], shootingStar = null, nextShootTime = Date.now() + 3500;
+
+    function resizeSky() {
+      skyCanvas.width = window.innerWidth;
+      skyCanvas.height = window.innerHeight;
+      bgStars = Array.from({ length: 120 }, () => ({
+        x: Math.random() * skyCanvas.width,
+        y: Math.random() * skyCanvas.height,
+        r: Math.random() * 1.5 + 0.3,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.015 + 0.004
+      }));
+      bgDust = Array.from({ length: 32 }, () => ({
+        x: Math.random() * skyCanvas.width,
+        y: Math.random() * skyCanvas.height,
+        r: Math.random() * 2.1 + 0.8,
+        vy: -(Math.random() * 0.28 + 0.08),
+        vx: (Math.random() - 0.5) * 0.2,
+        alpha: Math.random() * 0.5 + 0.16
+      }));
+    }
+
+    function renderSky() {
+      sctx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
+      for (const s of bgStars) {
+        s.phase += s.speed;
+        const a = 0.2 + Math.abs(Math.sin(s.phase)) * 0.78;
+        sctx.fillStyle = `rgba(250, 246, 238, ${a})`;
+        sctx.beginPath();
+        sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      for (const d of bgDust) {
+        d.y += d.vy;
+        d.x += d.vx;
+        if (d.y < -8) { d.y = skyCanvas.height + 8; d.x = Math.random() * skyCanvas.width; }
+        sctx.fillStyle = `rgba(246, 196, 69, ${d.alpha})`;
+        sctx.beginPath();
+        sctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      const now = Date.now();
+      if (!shootingStar && now > nextShootTime) {
+        shootingStar = {
+          x: Math.random() * skyCanvas.width * 0.7 + skyCanvas.width * 0.1,
+          y: Math.random() * skyCanvas.height * 0.35,
+          vx: 6.5, vy: 2.6, len: 95, alpha: 0.9
+        };
+      }
+      if (shootingStar) {
+        const grad = sctx.createLinearGradient(
+          shootingStar.x, shootingStar.y,
+          shootingStar.x - shootingStar.len, shootingStar.y - shootingStar.len * 0.4
+        );
+        grad.addColorStop(0, `rgba(254, 243, 199, ${shootingStar.alpha})`);
+        grad.addColorStop(1, 'rgba(254, 243, 199, 0)');
+        sctx.strokeStyle = grad;
+        sctx.lineWidth = 1.8;
+        sctx.beginPath();
+        sctx.moveTo(shootingStar.x, shootingStar.y);
+        sctx.lineTo(shootingStar.x - shootingStar.len, shootingStar.y - shootingStar.len * 0.4);
+        sctx.stroke();
+        shootingStar.x += shootingStar.vx;
+        shootingStar.y += shootingStar.vy;
+        shootingStar.alpha -= 0.018;
+        if (shootingStar.alpha <= 0) {
+          shootingStar = null;
+          nextShootTime = now + 5500 + Math.random() * 4500;
+        }
+      }
+      requestAnimationFrame(renderSky);
+    }
+    window.addEventListener('resize', resizeSky);
+    resizeSky();
+    renderSky();
+
+    // 2. Web Audio API Music-Box Happy Birthday + Optional Local Audio Fallback
+    const localTune = document.getElementById('localTune');
+    let audioCtx = null, masterGain = null, soundOn = true, melodyTimer = null, melodyRunning = false;
+
+    const happyBirthdayMelody = [
+      [392.00, 0.75], [392.00, 0.25], [440.00, 1.0], [392.00, 1.0], [523.25, 1.0], [493.88, 2.0],
+      [392.00, 0.75], [392.00, 0.25], [440.00, 1.0], [392.00, 1.0], [587.33, 1.0], [523.25, 2.0],
+      [392.00, 0.75], [392.00, 0.25], [783.99, 1.0], [659.25, 1.0], [523.25, 1.0], [493.88, 1.0], [440.00, 1.8],
+      [698.46, 0.75], [698.46, 0.25], [659.25, 1.0], [523.25, 1.0], [587.33, 1.0], [523.25, 2.5],
+      [0, 2.8]
+    ];
+    const padChords = [
+      [130.81, 196.00, 261.63, 329.63],
+      [196.00, 246.94, 293.66, 392.00],
+      [130.81, 196.00, 261.63, 329.63],
+      [174.61, 220.00, 261.63, 349.23]
+    ];
+
+    function initAudio() {
+      try {
+        if (soundOn && localTune.paused) {
+          localTune.volume = 0.35;
+          localTune.play().catch(() => {});
+        }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) {
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = soundOn ? 0.6 : 0;
+          masterGain.connect(audioCtx.destination);
+        } else if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        if (!melodyRunning) startMusicBoxLoop();
+      } catch (_) {}
+    }
+
+    function playMusicBoxNote(freq, startTime, durationSec) {
+      if (!audioCtx || !masterGain || freq <= 0) return;
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const noteGain = audioCtx.createGain();
+      const shimmerGain = audioCtx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, startTime);
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, startTime);
+      shimmerGain.gain.setValueAtTime(0.16, startTime);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2200, startTime);
+      filter.frequency.exponentialRampToValueAtTime(700, startTime + durationSec + 0.8);
+
+      noteGain.gain.setValueAtTime(0.0001, startTime);
+      noteGain.gain.linearRampToValueAtTime(0.11, startTime + 0.018);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec + 1.15);
+
+      osc1.connect(filter);
+      osc2.connect(shimmerGain);
+      shimmerGain.connect(filter);
+      filter.connect(noteGain);
+      noteGain.connect(masterGain);
+
+      osc1.start(startTime);
+      osc2.start(startTime);
+      osc1.stop(startTime + durationSec + 1.25);
+      osc2.stop(startTime + durationSec + 1.25);
+    }
+
+    function playSoftPad(notes, startTime, durationSec) {
+      if (!audioCtx || !masterGain) return;
+      notes.forEach((f) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, startTime);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(480, startTime);
+        g.gain.setValueAtTime(0.0001, startTime);
+        g.gain.exponentialRampToValueAtTime(0.028, startTime + 0.65);
+        g.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(masterGain);
+        osc.start(startTime);
+        osc.stop(startTime + durationSec + 0.15);
+      });
+    }
+
+    function startMusicBoxLoop() {
+      if (!audioCtx) return;
+      melodyRunning = true;
+      const beatSec = 0.56;
+      let t = audioCtx.currentTime + 0.12, totalBeats = 0;
+
+      playSoftPad(padChords[0], t, beatSec * 6.2);
+      playSoftPad(padChords[1], t + beatSec * 6.2, beatSec * 6.2);
+      playSoftPad(padChords[2], t + beatSec * 12.4, beatSec * 6.8);
+      playSoftPad(padChords[3], t + beatSec * 19.2, beatSec * 6.8);
+
+      for (const [freq, beats] of happyBirthdayMelody) {
+        const dur = beats * beatSec;
+        if (freq > 0) playMusicBoxNote(freq, t, dur);
+        t += dur;
+        totalBeats += beats;
+      }
+      clearTimeout(melodyTimer);
+      melodyTimer = setTimeout(() => { if (audioCtx) startMusicBoxLoop(); }, totalBeats * beatSec * 1000);
+    }
+
+    function playChime(freqs = [523.25, 659.25, 783.99]) {
+      if (!audioCtx || !soundOn) return;
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.07);
+        g.gain.setValueAtTime(0.0001, now + i * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.05, now + i * 0.07 + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 1.1);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now + i * 0.07);
+        osc.stop(now + i * 0.07 + 1.2);
+      });
+    }
+
+    const audioToggle = document.getElementById('audioToggle');
+    const audioDot = document.getElementById('audioDot');
+    const audioText = document.getElementById('audioText');
+    audioToggle.addEventListener('click', () => {
+      soundOn = !soundOn;
+      audioText.textContent = soundOn ? 'SOUND ON' : 'MUTED';
+      audioDot.style.background = soundOn ? '#f6c445' : '#64748b';
+      audioDot.style.boxShadow = soundOn ? '0 0 8px #ffd55a' : 'none';
+      if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(soundOn ? 0.6 : 0, audioCtx.currentTime, 0.2);
+      if (soundOn) localTune.play().catch(() => {}); else localTune.pause();
+    });
+
+    // 3. Navigation
+    const sectionOrder = [
+      document.getElementById('entryGate'),
+      document.getElementById('chapter0'),
+      document.getElementById('chapter1'),
+      document.getElementById('chapter2'),
+      document.getElementById('chapter3'),
+      document.getElementById('chapter4')
+    ];
+    const chapterNav = document.getElementById('chapterNav');
+    const chapterTag = document.getElementById('chapterTag');
+    const navDots = document.querySelectorAll('.nav-dot');
+    let currentSection = 0;
+
+    function goToSection(targetIdx) {
+      if (targetIdx === currentSection) return;
+      const oldEl = sectionOrder[currentSection];
+      const newEl = sectionOrder[targetIdx];
+      oldEl.classList.add('fading-out');
+      setTimeout(() => {
+        oldEl.classList.remove('active', 'fading-out');
+        newEl.classList.add('active');
+        currentSection = targetIdx;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (targetIdx >= 1) audioToggle.classList.remove('hidden');
+        if (targetIdx >= 2) {
+          const chNum = targetIdx - 1;
+          chapterNav.classList.remove('hidden');
+          chapterTag.textContent = `CH 0${chNum}`;
+          navDots.forEach(dot => dot.classList.toggle('active', Number(dot.dataset.ch) === chNum));
+        } else {
+          chapterNav.classList.add('hidden');
+        }
+      }, 480);
+    }
+
+    // 4. Entry Gate
+    const promptLine = 'Type the one word that fits today';
+    const typewriterEl = document.getElementById('typewriterText');
+    let typeIdx = 0;
+    (function typePrompt() {
+      if (typeIdx <= promptLine.length) {
+        typewriterEl.textContent = promptLine.slice(0, typeIdx++);
+        setTimeout(typePrompt, 46);
+      }
+    })();
+
+    const unlockForm = document.getElementById('unlockForm');
+    const secretInput = document.getElementById('secretInput');
+    const lockFeedback = document.getElementById('lockFeedback');
+
+    function unlockExperience() {
+      initAudio();
+      playChime([392.00, 523.25, 659.25, 783.99]);
+      goToSection(1);
+    }
+
+    unlockForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = secretInput.value.trim().toLowerCase();
+      if (['anushka', 'forever', 'sunflower'].includes(val)) {
+        lockFeedback.textContent = 'Unlocked ✨';
+        unlockExperience();
+      } else {
+        lockFeedback.textContent = 'Try “anushka”, “forever”, or “sunflower”';
+        secretInput.classList.remove('shake');
+        void secretInput.offsetWidth;
+        secretInput.classList.add('shake');
+      }
+    });
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      lockFeedback.textContent = 'Hint: anushka · forever · sunflower';
+    });
+    document.getElementById('directUnlockBtn').addEventListener('click', unlockExperience);
+    document.getElementById('openTapeBtn').addEventListener('click', () => { initAudio(); playChime([392, 523.25, 659.25, 783.99]); goToSection(2); });
+    document.getElementById('toChapter2Btn').addEventListener('click', () => { playChime([440, 554.37, 659.25]); goToSection(3); });
+    document.getElementById('toChapter3Btn').addEventListener('click', () => { playChime([493.88, 659.25, 783.99]); goToSection(4); });
+    document.getElementById('skipToFinaleBtn').addEventListener('click', () => { playChime([523.25, 659.25, 783.99]); goToSection(5); });
+    document.getElementById('toChapter4Btn').addEventListener('click', () => { playChime([523.25, 659.25, 783.99]); goToSection(5); });
+
+    // 5. Polaroid Deck
+    const slots = Array.from(document.querySelectorAll('.polaroid-slot'));
+    const frameCounter = document.getElementById('frameCounter');
+    const flipOrNextBtn = document.getElementById('flipOrNextBtn');
+    let frontIdx = 0;
+
+    function handlePolaroidTap() {
+      const current = slots[frontIdx];
+      if (!current.classList.contains('is-flipped')) {
+        current.classList.add('is-flipped');
+        playChime([523.25, 659.25]);
+        flipOrNextBtn.textContent = 'Next Frame →';
+      } else {
+        current.classList.add('exit-left');
+        playChime([440, 587.33]);
+        const exiting = current;
+        frontIdx = (frontIdx + 1) % slots.length;
+        frameCounter.textContent = `${frontIdx + 1} / 4`;
+        flipOrNextBtn.textContent = 'Flip Frame ↻';
+        setTimeout(() => {
+          exiting.classList.remove('exit-left', 'is-flipped');
+          slots.forEach((slot, i) => { slot.dataset.pos = (i - frontIdx + slots.length) % slots.length; });
+        }, 360);
+      }
+    }
+    document.getElementById('polaroidStage').addEventListener('click', handlePolaroidTap);
+    flipOrNextBtn.addEventListener('click', handlePolaroidTap);
+
+    // 6. 16 Wishes Jar (Physical Chit Removal Mechanics)
+    const initialWishes = [
+      "Tumhari saadgi aur muskurahat aisi hai jo kisi bhi din ko khubsurat bana de.",
+      "Anushka, tumhari baaton mein ek alag hi sukoon aur grace hai.",
+      "Har mehfil ya khamoshi mein tumhari maujoodgi sabse khaas lagti hai.",
+      "Tumhara dil jitna saaf hai, utni hi pyaari tumhari pehchan hai.",
+      "Jo sapne tumne aakhon mein chhupaye hain, woh sab ek-ek karke poore hon.",
+      "Solahwa saal tumhe naye mauke, naye confidence aur badi kaamyabi de.",
+      "Har mushkil mod par tumhe apna raasta saaf aur aasan dikhai de.",
+      "Tumhari har koshish ka phal meetha aur yaadgar ho.",
+      "Main dil se wish karta hoon ki tum hamesha khush raho, bina kisi wajah ke bhi.",
+      "Tumhari hansi kabhi kam na ho, aur har din ek nayi wajah de muskurane ki.",
+      "Raaton ki neend gehri ho aur subah ki har kiram tumhare liye umeed laaye.",
+      "Tumhari zindagi mein hamesha pyaar, respect aur apno ka saath rahe.",
+      "Dua hai ki tum hamesha bilkul theek, fit aur healthy raho.",
+      "Tumhe kabhi koi dukh, dard ya bhaaripan chhoo bhi na paaye.",
+      "Har aasu sirf khushi ka ho, aur har chinta tumse door rahe.",
+      "Aaj aur aane wale har saal mein — bas roshni, sehat aur sukoon tumhara saath de."
+    ];
+
+    let remainingChits = initialWishes.map((text, idx) => ({ id: idx + 1, text }));
+    let openedChits = [];
+
+    const jarChitsLayer = document.getElementById('jarChitsLayer');
+    const jarRemainingLabel = document.getElementById('jarRemainingLabel');
+    const wishProgressBar = document.getElementById('wishProgressBar');
+    const wishSlipContainer = document.getElementById('wishSlipContainer');
+    const openedChitsTray = document.getElementById('openedChitsTray');
+    const openedCountBadge = document.getElementById('openedCountBadge');
+    const pullWishBtn = document.getElementById('pullWishBtn');
+    const resetJarBtn = document.getElementById('resetJarBtn');
+    const jarTrigger = document.getElementById('jarTrigger');
+
+    function renderJarMiniChits() {
+      jarChitsLayer.innerHTML = '';
+      const count = remainingChits.length;
+      for (let i = 0; i < count; i++) {
+        const chit = document.createElement('div');
+        chit.className = 'mini-chit';
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        const left = 6 + col * 42 + ((i * 7) % 9);
+        const bottom = 4 + row * 18;
+        const rot = ((i % 2 === 0 ? 1 : -1) * ((i * 5) % 14)) - 4;
+        chit.style.left = `${left}px`;
+        chit.style.bottom = `${bottom}px`;
+        chit.style.transform = `rotate(${rot}deg)`;
+        jarChitsLayer.appendChild(chit);
+      }
+    }
+
+    function renderJarUI(latestChit = null) {
+      const rem = remainingChits.length;
+      jarRemainingLabel.textContent = `${rem} chits bachi hain`;
+      wishProgressBar.style.width = `${(rem / 16) * 100}%`;
+      openedCountBadge.textContent = `${openedChits.length} bahar`;
+
+      pullWishBtn.disabled = rem === 0;
+      pullWishBtn.textContent = rem === 0 ? 'Jar Khali (0 Bachi)' : 'Pull 1 Chit ✨';
+
+      if (latestChit) {
+        wishSlipContainer.innerHTML = `
+          <div class="wish-slip" style="width:100%;text-align:center;">
+            <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.25em;color:#f6c445;text-transform:uppercase;margin:0 0 8px;">
+              Chit #${latestChit.id} Bahar Aayi · ${rem} bachi
+            </p>
+            <p class="font-serif-display" style="font-style:italic;font-size:20px;margin:0;">“${latestChit.text}”</p>
+          </div>
+        `;
+      } else if (rem === 16) {
+        wishSlipContainer.innerHTML = `
+          <p class="font-mono-tech" style="font-size:10px;letter-spacing:0.25em;color:#ffe694;text-transform:uppercase;margin:0 0 8px;">
+            Jar Ready · 16 / 16
+          </p>
+          <p class="font-serif-display" style="font-style:italic;font-size:19px;margin:0;">
+            Jar par tap karo ya “Pull 1 Chit” dabao — ek chit bahar aayegi aur jar mein 1 kam ho jayegi.
+          </p>
+        `;
+      }
+
+      if (openedChits.length === 0) {
+        openedChitsTray.innerHTML = `<p style="font-size:12px;color:#94a3b8;font-style:italic;margin:0;">Abhi koi chit bahar nahi aayi.</p>`;
+      } else {
+        openedChitsTray.innerHTML = openedChits
+          .map((c, idx) => `
+            <div class="opened-chit-item ${idx === 0 ? 'wish-slip' : ''}">
+              <div class="font-mono-tech" style="display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#92400e;text-transform:uppercase;margin-bottom:4px;">
+                <span>Chit #${c.id}</span>
+                <span>Bahar Aayi</span>
+              </div>
+              <p class="font-serif-display" style="font-style:italic;font-size:14px;line-height:1.4;margin:0;">“${c.text}”</p>
+            </div>
+          `)
+          .join('');
+      }
+
+      renderJarMiniChits();
+    }
+
+    function spawnFlyingChit(chitId) {
+      const el = document.createElement('div');
+      el.className = 'flying-chit';
+      el.textContent = `CHIT #${chitId} ✦`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 750);
+    }
+
+    function pullOneChit() {
+      if (remainingChits.length === 0) return;
+      jarTrigger.classList.remove('jar-shake');
+      void jarTrigger.offsetWidth;
+      jarTrigger.classList.add('jar-shake');
+
+      const pulled = remainingChits.shift();
+      openedChits.unshift(pulled);
+      spawnFlyingChit(pulled.id);
+      playChime([523.25 + (pulled.id % 5) * 45, 783.99]);
+      renderJarUI(pulled);
+    }
+
+    function resetJar() {
+      remainingChits = initialWishes.map((text, idx) => ({ id: idx + 1, text }));
+      openedChits = [];
+      playChime([392, 523.25, 659.25]);
+      renderJarUI(null);
+    }
+
+    jarTrigger.addEventListener('click', pullOneChit);
+    pullWishBtn.addEventListener('click', pullOneChit);
+    resetJarBtn.addEventListener('click', resetJar);
+    renderJarUI(null);
+
+    // 7. 3-Star Constellation
+    const starSet = new Set();
+    const starCountEl = document.getElementById('starCount');
+    const line12 = document.getElementById('line12');
+    const line23 = document.getElementById('line23');
+    const line31 = document.getElementById('line31');
+    const bloomFlower = document.getElementById('bloomFlower');
+    const constellationHint = document.getElementById('constellationHint');
+    const constellationTribute = document.getElementById('constellationTribute');
+
+    document.querySelectorAll('.c-star').forEach(star => {
+      star.addEventListener('click', () => {
+        const id = star.dataset.star;
+        if (starSet.has(id)) return;
+        starSet.add(id);
+        starCountEl.textContent = starSet.size;
+        playChime([587.33 + starSet.size * 110]);
+        if (starSet.has('1') && starSet.has('2')) line12.classList.add('drawn');
+        if (starSet.has('2') && starSet.has('3')) line23.classList.add('drawn');
+        if (starSet.has('3') && starSet.has('1')) line31.classList.add('drawn');
+        if (starSet.size === 3) {
+          bloomFlower.classList.add('bloomed');
+          constellationHint.textContent = 'Constellation complete ✨';
+          constellationTribute.style.display = 'block';
+          constellationTribute.setAttribute('aria-hidden', 'false');
+          requestAnimationFrame(() => constellationTribute.classList.add('revealed'));
+          playChime([523.25, 659.25, 783.99, 1046.50]);
+        }
+      });
+    });
+
+    // 8. Lantern Finale, Petals & Memory Card
+    const lanternTrigger = document.getElementById('lanternTrigger');
+    const finaleHeader = document.getElementById('finaleHeader');
+    const closingMessage = document.getElementById('closingMessage');
+    const replayBtn = document.getElementById('replayBtn');
+    const saveMemoryBtn = document.getElementById('saveMemoryBtn');
+    const memoryOverlay = document.getElementById('memoryOverlay');
+    const closeMemoryBtn = document.getElementById('closeMemoryBtn');
+    const petalCanvas = document.getElementById('petalCanvas');
+    const pctx = petalCanvas.getContext('2d');
+    let lanternReleased = false, petals = [], petalLoopRunning = false;
+
+    function launchPetalShower() {
+      petalCanvas.width = window.innerWidth;
+      petalCanvas.height = window.innerHeight;
+      petals = Array.from({ length: 85 }, () => ({
+        x: Math.random() * petalCanvas.width,
+        y: -20 - Math.random() * petalCanvas.height * 0.4,
+        vx: (Math.random() - 0.5) * 1.8,
+        vy: Math.random() * 2.2 + 1.1,
+        size: Math.random() * 7 + 4,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.08,
+        color: Math.random() > 0.3 ? '#f6c445' : '#ffd55a',
+        alpha: 0.92
+      }));
+      if (!petalLoopRunning) { petalLoopRunning = true; animatePetals(); }
+    }
+
+    function animatePetals() {
+      pctx.clearRect(0, 0, petalCanvas.width, petalCanvas.height);
+      let active = false;
+      for (const p of petals) {
+        p.x += p.vx + Math.sin(p.rot) * 0.4;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > petalCanvas.height * 0.72) p.alpha -= 0.009;
+        if (p.alpha > 0 && p.y < petalCanvas.height + 30) {
+          active = true;
+          pctx.save();
+          pctx.globalAlpha = Math.max(0, p.alpha);
+          pctx.translate(p.x, p.y);
+          pctx.rotate(p.rot);
+          pctx.fillStyle = p.color;
+          pctx.beginPath();
+          pctx.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, Math.PI * 2);
+          pctx.fill();
+          pctx.restore();
+        }
+      }
+      if (active) requestAnimationFrame(animatePetals);
+      else { petalLoopRunning = false; pctx.clearRect(0, 0, petalCanvas.width, petalCanvas.height); }
+    }
+
+    function releaseLantern() {
+      if (lanternReleased) return;
+      lanternReleased = true;
+      lanternTrigger.classList.add('released');
+      finaleHeader.style.opacity = '0';
+      playChime([392.00, 523.25, 659.25, 783.99, 1046.50]);
+      launchPetalShower();
+      setTimeout(() => closingMessage.classList.add('visible'), 1500);
+    }
+
+    lanternTrigger.addEventListener('click', releaseLantern);
+    lanternTrigger.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') releaseLantern(); });
+    saveMemoryBtn.addEventListener('click', () => { memoryOverlay.classList.add('active'); memoryOverlay.setAttribute('aria-hidden', 'false'); });
+    closeMemoryBtn.addEventListener('click', () => { memoryOverlay.classList.remove('active'); memoryOverlay.setAttribute('aria-hidden', 'true'); });
+    replayBtn.addEventListener('click', () => {
+      lanternReleased = false;
+      lanternTrigger.classList.remove('released');
+      finaleHeader.style.opacity = '1';
+      closingMessage.classList.remove('visible');
+      resetJar();
+      goToSection(1);
+    });
+  </script>
+</body>
+</html>
